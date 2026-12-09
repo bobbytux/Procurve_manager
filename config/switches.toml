@@ -1,0 +1,150 @@
+# [switches.config1]
+# name = "telnet Axel port 1"
+# access_mode = "Telnet"
+# ip = "192.168.1.253"
+# tcp_port = 2048
+
+[switches.config2]
+name = "HP-ProCurve-2524-telnet réseau 1"
+access_mode = "Telnet"
+ip = "192.168.1.207"
+tcp_port = 23
+
+[switches.config3]
+name = "HP-ProCurve-2524-telnet réseau 2"
+access_mode = "Telnet"
+ip = "192.168.2.90"
+tcp_port = 23
+
+# [switches.config4]
+# name = "telnet Axel port 2"
+# access_mode = "Telnet"
+# ip = "192.168.1.253"
+# tcp_port = 2049
+
+[switches.config5]
+name = "RS232 COM1"
+access_mode = "RS232"
+port_name = "COM1"
+baud_rate = 9600
+nb_bits = 8
+nb_stopbits = 1
+parity = "None"
+
+[switches.config6]
+name = "RS232 COM4"
+access_mode = "RS232"
+port_name = "COM4"
+baud_rate = 9600
+nb_bits = 8
+nb_stopbits = 1
+parity = "N"
+
+# [switches.6]
+# name = "Test par SSH"
+# access_mode = "Ssh"
+# ip = "192.168.1.18"
+# tcp_port = 22
+# username = "manager"
+
+[switches.config7]
+name = "HP-ProCurve-2824-telnet réseau 1"
+access_mode = "Telnet"
+ip = "192.168.1.18"
+tcp_port = 23
+
+# [switches.HP-ProCurve-2810-4]
+# name = "HP-ProCurve-2810-4"
+# access_mode = "Ssh"
+# ip = "192.168.2.150"
+# tcp_port = 22
+# username = "manager"
+
+# [switches.HP-ProCurve-2810-5]
+# name = "HP-ProCurve-2810-5"
+# access_mode = "Ssh"
+# ip = "192.168.2.150"
+# tcp_port = 22
+# username = "manager"
+
+# [switches.HP-ProCurve-2810-6]
+# name = "HP-ProCurve-2810-6"
+# access_mode = "Ssh"
+# ip = "192.168.2.150"
+# tcp_port = 22
+# username = "manager"
+
+# [switches.HP-ProCurve-2810-7]
+# name = "HP-ProCurve-2810-7"
+# access_mode = "Ssh"
+# ip = "192.168.2.150"
+# tcp_port = 22
+# username = "manager"
+
+# [switches.HP-ProCurve-2810-8]
+# name = "HP-ProCurve-2810-8"
+# access_mode = "Ssh"
+# ip = "192.168.2.150"
+# tcp_port = 22
+# username = "manager"
+
+# [switches.HP-ProCurve-2810-9]
+# name = "HP-ProCurve-2810-9"
+# access_mode = "Ssh"
+# ip = "192.168.2.150"
+# tcp_port = 22
+# username = "manager"
+
+# [switches.HP-ProCurve-2810-10]
+# name = "HP-ProCurve-2810-10"
+# access_mode = "Ssh"
+# ip = "192.168.2.150"
+# tcp_port = 22
+# username = "manager"
+
+# [switches.HP-ProCurve-2810-11]
+# name = "HP-ProCurve-2810-11"
+# access_mode = "Ssh"
+# ip = "192.168.2.150"
+# tcp_port = 22
+# username = "manager"
+
+# [switches.HP-ProCurve-2810-12]
+# name = "HP-ProCurve-2810-12"
+# access_mode = "Ssh"
+# ip = "192.168.2.150"
+# tcp_port = 22
+# username = "manager"
+
+# [switches.HP-ProCurve-2810-13]
+# name = "HP-ProCurve-2810-13"
+# access_mode = "Ssh"
+# ip = "192.168.2.150"
+# tcp_port = 22
+# username = "manager"
+
+# [switches.HP-ProCurve-2810-14]
+# name = "HP-ProCurve-2810-14"
+# access_mode = "Ssh"
+# ip = "192.168.2.150"
+# tcp_port = 22
+# username = "manager"
+
+# [switches.HP-ProCurve-2810-15]
+# name = "HP-ProCurve-2810-15"
+# access_mode = "Ssh"
+# ip = "192.168.2.150"
+# tcp_port = 22
+# username = "manager"
+
+
+
+# [switches.test-rs232-COM4]
+# name = "Test RS232 COM4"
+# access_mode = "RS232"
+# port_name = "COM4"
+# speed = 9600
+# nb_bits = 8
+# nb_stopbits = 1
+# parity = "none"
+# # username = "manager"
