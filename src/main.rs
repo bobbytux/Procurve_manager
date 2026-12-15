@@ -12,9 +12,6 @@ mod telnet_switch;
 mod rs232_switch;
 mod ssh_switch;
 
-// use telnet_switch::TelnetSwitchConnection;
-// use rs232_switch::Rs232SwitchConnection;
-
 mod widgets;
 use crate::widgets::{ProgressModal, StepState};
 
@@ -588,76 +585,60 @@ fn display_status_bar(app: &mut App, ui: &mut egui::Ui) {
             match &app.state {
                 ConnectionState::Disconnected => {
                     app.connecting_to_a_switch = false;
-                    // ui.label("✖ Déconnecté");
                     ui.label(format!("✖ {}",app.translator.t("disconnected")));
                 }
                 ConnectionState::RequestConnexion => {
-                    // ui.label("Etablissement de la Connexion");
                     ui.label(app.translator.t("establishing_connexion"));
                 }
                 ConnectionState::Connecting => {
-                    // ui.label("Connexion en cours...");
                     ui.spinner();
                     ui.label(app.translator.t("Connecting"));
                 }
                 ConnectionState::RequestSystemInfo => {
-                    // ui.label("Envoi d'une demande d'infos sytème");
                     ui.label(app.translator.t("resquest_system_infos"));
                 }
                 ConnectionState::GrabbingSystemInfo => {
-                    // ui.label("Lecture des infos système...");
                     ui.spinner();
                     ui.label(app.translator.t("reading_system_infos"));
                 }
                 ConnectionState::RequestIpAddress => {
-                    // ui.label("Envoi de la demande d'adresse IP");
                     ui.label(app.translator.t("request_ip_address"));
                 }
                 ConnectionState::GrabbingIpAddress => {
-                    // ui.label("Lecture de l'adresse IP du switch...");
                     ui.spinner();
                     ui.label(app.translator.t("reading_ip_address"));
                 }
                 ConnectionState::RequestPortsInfo => {
-                    // ui.label("Demande de la liste des ports");
                     ui.label(app.translator.t("request_ports_infos"));
                 }
                 ConnectionState::GrabbingPortsInfo => {
-                    // ui.label("Lecture de l'état des ports...");
                     ui.spinner();
                     ui.label(app.translator.t("reading_ports_infos"));
                 }
                 ConnectionState::RequestVlans => {
-                    // ui.label("Demande de la liste des VLANs");
                     ui.label(app.translator.t("request_vlans_list"));
                 }
                 ConnectionState::GrabbingVlans => {
                     ui.spinner();
-                    // ui.label("Lecture des VLANs...");
                     ui.label(app.translator.t("reading_vlans_list"));
                 }
                 ConnectionState::RequestTrunks => {
-                    // ui.label("Demande de la liste des trunks");
                     ui.label(app.translator.t("request_trunks_list"));
                 }
                 ConnectionState::GrabbingTrunks => {
                     ui.spinner();
-                    // ui.label("Lecture des Trunks...");
                     ui.label(app.translator.t("reading_trunks_list"));
                 }
                 ConnectionState::RequestSwitchTime => {
-                    // ui.label("Demande de l'heure du switch");
                     ui.label(app.translator.t("request_switch_time"));
                 }
                 ConnectionState::GrabbingSwitchTime => {
                     ui.spinner();
-                    // ui.label("Lecture de l'heure du switch...");
                     ui.label(app.translator.t("reading_switch_time"));
                 }
                 ConnectionState::Connected => {
                     app.connecting_to_a_switch = false;
                     if ui.button(format!("❌ {}", app.translator.t("disconnect"))).clicked() {
-                        // app.terminal.stop();
                         app.selected_switch = None;
                         *app.switch.lock().unwrap() = None;
                         app.displayed_switch = None;
@@ -879,92 +860,52 @@ fn modale_add_vlan(app: &mut App, ui: &mut egui::Ui) {
 fn manage_state(app: &mut App, ui: &mut egui::Ui) {
         // Machine d'état de connexion en arrière-plan
         match app.state {
-            // ConnectionState::RequestConnexion => {
-            //     let conf = app.selected_switch.clone();
-            //     let tx = app.tx.clone();
-
-            //     app.connecting_to_a_switch = true;
-
-            //     thread::spawn(move || {
-            //         let result = (|| {
-            //             let conf = conf.as_ref().ok_or("Aucune configuration sélectionnée")?;
-            //             let mode = conf.access_mode.as_ref().ok_or("Mode non configuré")?;
-
-            //             if mode.eq_ignore_ascii_case("RS232") {
-            //                 let interface = conf.port_name.as_deref().unwrap_or("COM1");
-            //                 let baud = conf.baud_rate.unwrap_or(9600);
-            //                 let databits = conf.nb_bits.unwrap_or(8);
-            //                 let stopbits = conf.nb_stopbits.unwrap_or(1);
-            //                 let parity = conf.parity.as_deref().unwrap_or("none");
-            //                 let conn = Rs232SwitchConnection::connect(interface, baud, databits, stopbits, parity)
-            //                     .map_err(|e| e.to_string())?;
-            //                 Ok(SwitchInfos::new(conn))
-            //             } else if mode.eq_ignore_ascii_case("Ssh") {
-            //                 let host = conf.ip.as_deref().ok_or("IP manquante")?;
-            //                 let port_num = conf.tcp_port.unwrap_or(22);
-            //                 let username = conf.username.as_deref().unwrap_or("admin");
-            //                 let conn = ssh_switch::SshSwitchConnection::connect(host, port_num, username, None)
-            //                     .map_err(|e| e.to_string())?;
-            //                 Ok(SwitchInfos::new(conn))
-            //             } else {
-            //                 let host = conf.ip.as_deref().ok_or("IP manquante")?;
-            //                 let port_num = conf.tcp_port.unwrap_or(23);
-            //                 let conn = TelnetSwitchConnection::connect(host, port_num)
-            //                     .map_err(|e| e.to_string())?;
-            //                 Ok(SwitchInfos::new(conn))
-            //             }
-            //         })().map_err(|e: String| e);
-
-            //         let _ = tx.send(result);
-            //     });
-
-            //     app.state = ConnectionState::Connecting;
-            // }
             ConnectionState::RequestConnexion => {
-    let conf = app.selected_switch.clone();
-    let tx = app.tx.clone();
+                let conf = app.selected_switch.clone();
+                let tx = app.tx.clone();
 
-    // Réveille l'interface à chaque donnée reçue du switch
-    let ctx = ui.ctx().clone();
-    let on_data = move || ctx.request_repaint();
+                // Réveille l'interface à chaque donnée reçue du switch
+                let ctx = ui.ctx().clone();
+                let on_data = move || ctx.request_repaint();
 
-    app.connecting_to_a_switch = true;
+                app.connecting_to_a_switch = true;
 
-    thread::spawn(move || {
-        let result = (|| {
-            let conf = conf.as_ref().ok_or("Aucune configuration sélectionnée")?;
-            let mode = conf.access_mode.as_ref().ok_or("Mode non configuré")?;
+                thread::spawn(move || {
+                    let result = (|| {
+                        let conf = conf.as_ref().ok_or("Aucune configuration sélectionnée")?;
+                        let mode = conf.access_mode.as_ref().ok_or("Mode non configuré")?;
 
-            if mode.eq_ignore_ascii_case("RS232") {
-                let interface = conf.port_name.as_deref().unwrap_or("COM1");
-                let baud = conf.baud_rate.unwrap_or(9600);
-                let databits = conf.nb_bits.unwrap_or(8);
-                let stopbits = conf.nb_stopbits.unwrap_or(1);
-                let parity = conf.parity.as_deref().unwrap_or("none");
-                let conn = rs232_switch::connect(interface, baud, databits, stopbits, parity, on_data)
-                    .map_err(|e| e.to_string())?;
-                Ok(SwitchInfos::new(conn))
-            } else if mode.eq_ignore_ascii_case("Ssh") {
-                let host = conf.ip.as_deref().ok_or("IP manquante")?;
-                let port_num = conf.tcp_port.unwrap_or(22);
-                let username = conf.username.as_deref().unwrap_or("admin");
-                let conn = ssh_switch::connect(host, port_num, username, None, on_data)
-                    .map_err(|e| e.to_string())?;
-                Ok(SwitchInfos::new(conn))
-            } else {
-                let host = conf.ip.as_deref().ok_or("IP manquante")?;
-                let port_num = conf.tcp_port.unwrap_or(23);
-                let conn = telnet_switch::connect(host, port_num, on_data)
-                    .map_err(|e| e.to_string())?;
-                Ok(SwitchInfos::new(conn))
+                        if mode.eq_ignore_ascii_case("RS232") {
+                            let interface = conf.port_name.as_deref().unwrap_or("COM1");
+                            let baud = conf.baud_rate.unwrap_or(9600);
+                            let databits = conf.nb_bits.unwrap_or(8);
+                            let stopbits = conf.nb_stopbits.unwrap_or(1);
+                            let parity = conf.parity.as_deref().unwrap_or("none");
+                            let conn = rs232_switch::connect(interface, baud, databits, stopbits, parity, on_data)
+                                .map_err(|e| e.to_string())?;
+                            Ok(SwitchInfos::new(conn))
+                        } else if mode.eq_ignore_ascii_case("Ssh") {
+                            let host = conf.ip.as_deref().ok_or("IP manquante")?;
+                            let port_num = conf.tcp_port.unwrap_or(22);
+                            let username = conf.username.as_deref().unwrap_or("admin");
+                            let conn = ssh_switch::connect(host, port_num, username, None, on_data)
+                                .map_err(|e| e.to_string())?;
+                            Ok(SwitchInfos::new(conn))
+                        } else {
+                            let host = conf.ip.as_deref().ok_or("IP manquante")?;
+                            let port_num = conf.tcp_port.unwrap_or(23);
+                            let conn = telnet_switch::connect(host, port_num, on_data)
+                                .map_err(|e| e.to_string())?;
+                            Ok(SwitchInfos::new(conn))
+                        }
+                    })().map_err(|e: String| e);
+
+                let _ = tx.send(result);
+                });
+
+                app.state = ConnectionState::Connecting;
             }
-        })().map_err(|e: String| e);
 
-        let _ = tx.send(result);
-    });
-
-    app.state = ConnectionState::Connecting;
-}
             ConnectionState::Connecting => {
                 if let Ok(msg) = app.rx.try_recv() {
                     match msg {
@@ -982,7 +923,6 @@ fn manage_state(app: &mut App, ui: &mut egui::Ui) {
             }
 
             ConnectionState::RequestSystemInfo => {
-                //if let Some(mut sw) = app.switch.take() {
                 if let Some(mut sw) = app.switch.lock().unwrap().take() {
                     let tx = app.tx.clone();
 
@@ -997,6 +937,7 @@ fn manage_state(app: &mut App, ui: &mut egui::Ui) {
                 }
                 app.state = ConnectionState::GrabbingSystemInfo;
             }
+
             ConnectionState::GrabbingSystemInfo => {
                 if let Ok(msg) = app.rx.try_recv() {
                     match msg {
@@ -1030,6 +971,7 @@ fn manage_state(app: &mut App, ui: &mut egui::Ui) {
                 }
                 app.state = ConnectionState::GrabbingIpAddress;
             }
+
             ConnectionState::GrabbingIpAddress => {
                 if let Ok(msg) = app.rx.try_recv() {
                     match msg {
@@ -1088,8 +1030,6 @@ fn manage_state(app: &mut App, ui: &mut egui::Ui) {
             }
 
             ConnectionState::RequestVlans => {
-                // println!("State : ConnectionState::RequestVlans");
-                // if let Some(mut sw) = app.switch.take() {
                 if let Some(mut sw) = app.switch.lock().unwrap().take() {
                     let tx = app.tx.clone();
 
@@ -1162,7 +1102,6 @@ fn manage_state(app: &mut App, ui: &mut egui::Ui) {
             }
 
             ConnectionState::RequestSwitchTime => {
-                // if let Some(mut sw) = app.switch.take() {
                 if let Some(mut sw) = app.switch.lock().unwrap().take() {
                     let tx = app.tx.clone();
 
@@ -1198,7 +1137,6 @@ fn manage_state(app: &mut App, ui: &mut egui::Ui) {
             }
 
             ConnectionState::RequestAddVlan => {
-                // if let Some(mut sw) = app.switch.take() {
                 if let Some(mut sw) = app.switch.lock().unwrap().take() {
                     let tx = app.tx.clone();
                     let vlan_id = app.new_vlan_id.clone();
@@ -1274,8 +1212,6 @@ fn manage_state(app: &mut App, ui: &mut egui::Ui) {
             }
 
             ConnectionState::GrabbingRenameVlan => {
-                // println!("State : ConnectionState::GrabbingRenameVlan");
-
                 // 1. Dépouillement en temps réel des messages de progression du thread
                 if let Some(rx) = &app.progress_rx {
                     while let Ok((index, state)) = rx.try_recv() {

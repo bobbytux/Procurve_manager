@@ -441,8 +441,6 @@ impl SwitchInfos {
 
     pub fn get_vlans(&mut self) -> Result<(), Box<dyn std::error::Error>> {
 
-        // println!("Entrée dans get_vlans()");
-
         // LECTURE DE LA LISTE DES VLANS
 
         let response = self.run("show vlans")?;
@@ -458,7 +456,6 @@ impl SwitchInfos {
                 for part in parts {
                     cols_sizes.push(part.len());
                 }
-                // println!("tailles des colonnes : {:#?}", cols_sizes);
                 parsing = true;
                 continue;
             }
@@ -471,8 +468,6 @@ impl SwitchInfos {
 
                 let id = trimmed[0..cols_sizes[0]].trim();
                 let name = trimmed[(cols_sizes[0]+1)..(cols_sizes[0]+cols_sizes[1]+1)].trim();
-
-                // println!("id : {}, nom : {}", id, name);
 
                 vlan_list.push((id, name));
             }

@@ -23,7 +23,7 @@ tcp_port = 23
 # tcp_port = 2049
 
 [switches.config5]
-name = "RS232 COM1"
+name = "RS232 COM1 8N1"
 access_mode = "RS232"
 port_name = "COM1"
 baud_rate = 9600

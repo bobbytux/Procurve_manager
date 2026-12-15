@@ -105,46 +105,6 @@ impl Connection {
         self.rx.try_recv().ok()
     }
 
-    // /// Renvoie (texte, prompt_vu). Timeout sans prompt => Ok((texte_partiel, false)).
-    // pub fn read_until_prompt(&self, timeout: Duration) -> io::Result<(String, bool)> {
-    //     let deadline = Instant::now() + timeout;
-    //     let mut out = Vec::new();
-    //     loop {
-    //         let left = deadline.saturating_duration_since(Instant::now());
-    //         match self.rx.recv_timeout(left) {
-    //             Ok(ConnEvent::Data(d)) => {
-    //                 out.extend_from_slice(&d);
-    //                 // if ends_with_prompt(&out) { return Ok((strip_ansi(&out), true)); }
-    //                 if ends_with_prompt(&out) {
-    //                     eprintln!("[RAW prompt] {:?}", String::from_utf8_lossy(&out));
-    //                     return Ok((strip_ansi(&out), true));
-    //                 }
-    //             }
-    //             Ok(ConnEvent::Closed) => return Err(io::Error::new(ErrorKind::UnexpectedEof, "connexion fermée")),
-    //             Ok(ConnEvent::Error(e)) => return Err(e),
-    //             // Err(RecvTimeoutError::Timeout) => return Ok((strip_ansi(&out), false)),
-    //             Err(RecvTimeoutError::Timeout) => {
-    //                 eprintln!("[RAW timeout] {:?}", String::from_utf8_lossy(&out));
-    //                 return Ok((strip_ansi(&out), false));
-    //             }
-    //             Err(RecvTimeoutError::Disconnected) => return Err(io::Error::new(ErrorKind::BrokenPipe, "lecteur arrêté")),
-    //         }
-    //     }
-    // }
-
-    // pub fn request(&mut self, cmd: &str, timeout: Duration) -> io::Result<(String, bool)> {
-    //     // Jette les données périmées, mais remonte une fermeture de connexion
-    //     loop {
-    //         match self.rx.try_recv() {
-    //             Ok(ConnEvent::Data(_)) => continue,
-    //             Ok(ConnEvent::Closed) => return Err(io::Error::new(ErrorKind::UnexpectedEof, "connexion fermée")),
-    //             Ok(ConnEvent::Error(e)) => return Err(e),
-    //             Err(_) => break,
-    //         }
-    //     }
-    //     self.send(cmd.as_bytes())?;
-    //     self.read_until_prompt(timeout)
-    // }
     /// Renvoie (texte, prompt_vu). Le prompt n'est validé qu'après un court silence.
 pub fn read_until_prompt(&self, timeout: Duration) -> io::Result<(String, bool)> {
     let deadline = Instant::now() + timeout;
@@ -194,10 +154,6 @@ impl Drop for Connection {
         (self.shutdown)();
     }
 }
-
-// fn ends_with_prompt(buf: &[u8]) -> bool {
-//     matches!(buf.trim_ascii_end().last(), Some(b'#' | b'>'))
-// }
 
 fn ends_with_prompt(raw: &[u8]) -> bool {
     let tail = &raw[raw.len().saturating_sub(512)..];
