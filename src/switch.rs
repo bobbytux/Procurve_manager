@@ -58,6 +58,14 @@ pub struct TrunkInfo {
     // pub status: String,
 }
 
+impl VlanInfo {
+    pub fn is_deletable(&self) -> bool {
+        self.id != "1"
+            && !self.name.eq_ignore_ascii_case("DEFAULT_VLAN")
+            && self.port_numbers.is_empty()
+            && (self.ports.is_empty() || self.ports == "-")
+    }
+}
 
 impl SwitchInfos {
 
@@ -791,6 +799,27 @@ impl SwitchInfos {
 
         // println!("Nom mis à jour dans la liste");
 
+        Ok(())
+    }
+
+    pub fn delete_vlan(&mut self, id: &str) -> Result<(), Box<dyn std::error::Error>> {
+        if id == "1" {
+            return Err("Impossible de supprimer le VLAN par défaut (1)".into());
+        }
+
+        if let Some(vlan) = self.vlans.iter().find(|v| v.id == id) {
+            if !vlan.is_deletable() {
+                return Err(format!("Le VLAN {} a encore des ports affectés", id).into());
+            }
+        }
+
+        self.run_all(&[
+            "configure terminal",
+            &format!("no vlan {}", id),
+            "exit",
+        ])?;
+
+        self.get_vlans()?;
         Ok(())
     }
 

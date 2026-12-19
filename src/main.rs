@@ -48,6 +48,8 @@ enum ConnectionState {
     GrabbingAddVlan,
     RequestRenameVlan,
     GrabbingRenameVlan,
+    RequestDeleteVlan,
+    GrabbingDeleteVlan,
     Connected,
     Terminal,
     Error(String),
@@ -58,6 +60,7 @@ pub enum ActionButtonId {
     RefreshPorts,
     RefreshVlans,
     AddVlan,
+    DeleteVlan,
     Terminal
 }
 
@@ -77,6 +80,8 @@ struct App {
     editing_vlan_name: String,
     editing_vlan_target_id: Option<String>,
     editing_vlan_target_name: Option<String>,
+    deleting_vlan_id: Option<String>,
+    confirm_delete_vlan: Option<(String, String)>, // (id, name)
     tx: Sender<Result<SwitchInfos, String>>,
     rx: Receiver<Result<SwitchInfos, String>>,
     progress_modal: Option<ProgressModal>,
@@ -109,6 +114,8 @@ impl Default for App {
             editing_vlan_name: "".to_string(),
             editing_vlan_target_id: None,
             editing_vlan_target_name: None,
+            deleting_vlan_id: None,
+            confirm_delete_vlan: None,
             tx,
             rx,
             progress_modal: None,
@@ -205,6 +212,10 @@ impl eframe::App for App {
         // Affichage de la modale de progression si elle existe
         if let Some(modal) = &mut self.progress_modal {
             modal.show(ui);
+        }
+
+        if self.confirm_delete_vlan.is_some() {
+            modale_delete_vlan(self, ui);
         }
 
     }
@@ -407,6 +418,7 @@ fn display_body(app: &mut App, ui: &mut egui::Ui) {
                                             ui.label(egui::RichText::new("ID").strong());
                                             ui.label(egui::RichText::new("Nom").strong());
                                             ui.label(egui::RichText::new("Ports").strong());
+                                            ui.label("");
                                             ui.end_row();
 
                                             for v in vlans {
@@ -447,6 +459,55 @@ fn display_body(app: &mut App, ui: &mut egui::Ui) {
                                                 }
 
                                                 ui.label(&v.ports);
+
+                                                let can_delete = app.state == ConnectionState::Connected
+                                                    && v.id != "1"
+                                                    && !v.name.eq_ignore_ascii_case("DEFAULT_VLAN")
+                                                    && v.port_numbers.is_empty()
+                                                    && (v.ports.is_empty() || v.ports == "-");
+
+                                                // if can_delete {
+                                                //     let btn = egui::Button::new(
+                                                //         egui::RichText::new("❌")
+                                                //         .color(egui::Color32::from_rgb(220, 53, 69))
+                                                //         .strong(),
+                                                //     )
+                                                //     .frame(false);
+
+                                                //     let resp = ui
+                                                //         .add(btn)
+                                                //         .on_hover_text(app.translator.t("delete"));
+
+                                                //     if resp.clicked() {
+                                                //         app.confirm_delete_vlan = Some((v.id.clone(), v.name.clone()));
+                                                //     }
+                                                // } else {
+                                                //         ui.label("");
+                                                // }
+
+                                                if can_delete {
+                                                    let clicked = ui
+                                                        .push_id(&v.id, |ui| {
+                                                            widgets::icon_button(
+                                                                ui,
+                                                            ActionButtonId::DeleteVlan,
+                                                            "  ❌",
+                                                4.0,
+                                                            "",
+                                                        Some(app.translator.t("delete")),
+                                                        true,
+                                                            )
+                                                            .clicked()
+                                                        })
+                                                    .inner;
+
+                                                if clicked {
+                                                    app.confirm_delete_vlan = Some((v.id.clone(), v.name.clone()));
+                                                    }
+                                                } else {
+                                                    ui.label("");
+                                                }
+
                                                 ui.end_row();
                                                 }
                                         });
@@ -661,6 +722,13 @@ fn display_status_bar(app: &mut App, ui: &mut egui::Ui) {
                     ui.spinner();
                     ui.label(app.translator.t("renaming_vlan"));
                 }
+                ConnectionState::RequestDeleteVlan => {
+                    ui.label(app.translator.t("delete_vlan_request"));
+                }
+                ConnectionState::GrabbingDeleteVlan => {
+                    ui.spinner();
+                    ui.label(app.translator.t("deleting_vlan"));
+                }
 
                 ConnectionState::Terminal => {
                     ui.label(format!("💻 {}", app.translator.t("terminal")));
@@ -855,6 +923,42 @@ fn modale_add_vlan(app: &mut App, ui: &mut egui::Ui) {
                 }
             });
         });
+}
+
+fn modale_delete_vlan(app: &mut App, ui: &mut egui::Ui) {
+    let Some((vlan_id, vlan_name)) = app.confirm_delete_vlan.clone() else {
+        return;
+    };
+
+    let mut close = false;
+
+    egui::Window::new(app.translator.t("delete"))
+        .collapsible(false)
+        .resizable(false)
+        .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+        .show(ui.ctx(), |ui| {
+            ui.label(format!(
+                "{} {} ({}) ?",
+                app.translator.t("delete_vlan_confirm"),
+                vlan_id,
+                vlan_name
+            ));
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button(app.translator.t("delete")).clicked() {
+                    app.deleting_vlan_id = Some(vlan_id);
+                    app.state = ConnectionState::RequestDeleteVlan;
+                    close = true;
+                }
+                if ui.button(app.translator.t("cancel")).clicked() {
+                    close = true;
+                }
+            });
+        });
+
+    if close {
+        app.confirm_delete_vlan = None;
+    }
 }
 
 fn manage_state(app: &mut App, ui: &mut egui::Ui) {
@@ -1237,6 +1341,42 @@ fn manage_state(app: &mut App, ui: &mut egui::Ui) {
                         }
                         Err(e) => {
                             app.state = ConnectionState::Error(format!("Renommage VLAN : {}", e));
+                        }
+                    }
+                }
+                ui.ctx().request_repaint();
+            }
+            
+            ConnectionState::RequestDeleteVlan => {
+                if let Some(vlan_id) = app.deleting_vlan_id.clone() {
+                    if let Some(mut sw) = app.switch.lock().unwrap().take() {
+                        let tx = app.tx.clone();
+                        thread::spawn(move || {
+                            let result = (|| {
+                                sw.delete_vlan(&vlan_id)?;
+                                Ok(sw)
+                            })()
+                            .map_err(|e: Box<dyn std::error::Error>| e.to_string());
+
+                            let _ = tx.send(result);
+                        });
+                    }
+                }
+                app.state = ConnectionState::GrabbingDeleteVlan;
+            }
+
+            ConnectionState::GrabbingDeleteVlan => {
+                if let Ok(msg) = app.rx.try_recv() {
+                    app.deleting_vlan_id = None;
+                    match msg {
+                        Ok(sw) => {
+                            app.displayed_switch = Some(sw.clone());
+                            *app.switch.lock().unwrap() = Some(sw);
+                            app.config_modified = true;
+                            app.state = ConnectionState::Connected;
+                        }
+                        Err(e) => {
+                            app.state = ConnectionState::Error(format!("Suppression VLAN : {}", e));
                         }
                     }
                 }

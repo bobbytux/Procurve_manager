@@ -79,6 +79,11 @@ impl Translator {
                 "update_switch" => "Mise à jour du switch",
                 "terminal" => "Terminal",
                 "close_terminal" => "Fermer le terminal",
+                "delete_vlan_request" => "Demande de suppression du VLAN",
+                "deleting_vlan" => "Suppression du VLAN en cours ...",
+                "delete_vlan_confirm" => "Supprimer le VLAN",
+                "vlan_has_ports" => "Ce VLAN a des ports affectés et ne peut pas être supprimé.",
+                "delete" => "Supprimer",
                 _ => key, // Renvoie la clé par défaut si correspondance non trouvée
             },
             Lang::En => match key {
@@ -139,6 +144,11 @@ impl Translator {
                 "terminal" => "Terminal",
                 "close_terminal" => "Close terminal",
                 "update_switch" => "Switch Update",
+                "delete_vlan_request" => "VLAN delete request",
+                "deleting_vlan" => "Deleting VLAN ...",
+                "delete_vlan_confirm" => "Delete VLAN",
+                "vlan_has_ports" => "This VLAN has assigned ports and cannot be deleted.",
+                "delete" => "Delete",
                 _ => key,
             },
         }
