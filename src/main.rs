@@ -19,7 +19,7 @@ mod terminal;
 use terminal::TerminalWidget;
 
 use std::sync::{Arc, Mutex, mpsc::{channel, Receiver, Sender}};
-// use std::sync::mpsc::{channel, Receiver, Sender};
+
 use std::thread;
 
 mod i18n;
@@ -153,12 +153,6 @@ impl eframe::App for App {
                 }
             } else if self.state == ConnectionState::Terminal {
                 
-                // if ! self.terminal_initialised {
-                //     self.terminal_initialised = true;
-                //     self.terminal.init(&self.switch);
-                // } else {
-                //     self.terminal.start_reader(&self.switch); // Réouverture : relance le thread en gardant l'historique
-                // }
                 if !self.terminal_initialised {
                     self.terminal_initialised = true;
                     self.terminal.init();
@@ -465,25 +459,6 @@ fn display_body(app: &mut App, ui: &mut egui::Ui) {
                                                     && !v.name.eq_ignore_ascii_case("DEFAULT_VLAN")
                                                     && v.port_numbers.is_empty()
                                                     && (v.ports.is_empty() || v.ports == "-");
-
-                                                // if can_delete {
-                                                //     let btn = egui::Button::new(
-                                                //         egui::RichText::new("❌")
-                                                //         .color(egui::Color32::from_rgb(220, 53, 69))
-                                                //         .strong(),
-                                                //     )
-                                                //     .frame(false);
-
-                                                //     let resp = ui
-                                                //         .add(btn)
-                                                //         .on_hover_text(app.translator.t("delete"));
-
-                                                //     if resp.clicked() {
-                                                //         app.confirm_delete_vlan = Some((v.id.clone(), v.name.clone()));
-                                                //     }
-                                                // } else {
-                                                //         ui.label("");
-                                                // }
 
                                                 if can_delete {
                                                     let clicked = ui
@@ -961,8 +936,9 @@ fn modale_delete_vlan(app: &mut App, ui: &mut egui::Ui) {
     }
 }
 
+// Machine d'état de connexion en arrière-plan
 fn manage_state(app: &mut App, ui: &mut egui::Ui) {
-        // Machine d'état de connexion en arrière-plan
+
         match app.state {
             ConnectionState::RequestConnexion => {
                 let conf = app.selected_switch.clone();
@@ -1060,7 +1036,6 @@ fn manage_state(app: &mut App, ui: &mut egui::Ui) {
             }
 
             ConnectionState::RequestIpAddress => {
-                // if let Some(mut sw) = app.switch.take() {
                 if let Some(mut sw) = app.switch.lock().unwrap().take() {
                     let tx = app.tx.clone();
 
@@ -1095,7 +1070,6 @@ fn manage_state(app: &mut App, ui: &mut egui::Ui) {
             }
 
             ConnectionState::RequestPortsInfo => {
-                // if let Some(mut sw) = app.switch.take() {
                 if let Some(mut sw) = app.switch.lock().unwrap().take() {
                     let tx = app.tx.clone();
 
@@ -1150,7 +1124,6 @@ fn manage_state(app: &mut App, ui: &mut egui::Ui) {
             }
 
             ConnectionState::GrabbingVlans => {
-                // println!("State : ConnectionState::GrabbingVlans");
                 if let Ok(msg) = app.rx.try_recv() {
                     match msg {
                         Ok(sw) => {

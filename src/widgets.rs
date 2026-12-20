@@ -61,7 +61,7 @@ pub enum StepState {
     Pending,
     InProgress,
     Completed,
-    Error,
+//    Error,
 }
 
 pub struct ProgressStep {
@@ -120,9 +120,9 @@ impl ProgressModal {
                             StepState::Completed => {
                                 ui.label("✅");
                             }
-                            StepState::Error => {
-                                ui.label("❌");
-                            }
+                            // StepState::Error => {
+                            //     ui.label("❌");
+                            // }
                         }
                         
                         // Optionnel : griser le texte si l'étape est en attente

@@ -54,7 +54,7 @@ pub struct TrunkInfo {
     pub group: String,
     pub group_type: String,
     pub ports: String,
-    pub port_numbers: Vec<u16>,
+    // pub port_numbers: Vec<u16>,
     // pub status: String,
 }
 
@@ -694,7 +694,7 @@ impl SwitchInfos {
                 group,
                 group_type,
                 ports: ports_str,
-                port_numbers: ports_vec,
+                // port_numbers: ports_vec,
             });
         }
 
